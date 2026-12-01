@@ -1,0 +1,87 @@
+name: AX 업무 자동화
+
+# 시간은 UTC 기준(한국시간 = UTC+9). 매시간 :35분에 깨어나 "지금 몇 시인지" 보고 할 일을 고른다.
+# GitHub 예약 실행은 붐비면 늦거나 빠질 수 있다 → netlify/functions/ax-backup.mjs 가 15분마다 확인해
+# 실행이 밀렸으면 '수동 실행(tasks=auto)'을 대신 건다(이중 안전망).
+on:
+  schedule:
+    - cron: "35 * * * *"
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: "실행할 작업 (mail formcheck bids taxmail kakao daylog 중 공백 구분, auto = 시간대별 자동 선택)"
+        default: "auto"
+
+# 한 번에 하나씩: 두 실행이 겹치면 같은 메일을 두 번 처리할 수 있으므로 줄을 세운다
+concurrency:
+  group: ax
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Seoul
+      # 비밀값은 '이름'만 여기 있고 값은 저장소 Settings → Secrets and variables → Actions 에 넣는다
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MAIL_USER: ${{ secrets.MAIL_USER }}
+      MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
+      G2B_SERVICE_KEY: ${{ secrets.G2B_SERVICE_KEY }}
+      HOMETAX_MAIL_PW: ${{ secrets.HOMETAX_MAIL_PW }}
+      OWN_CORP_NUM: ${{ secrets.OWN_CORP_NUM }}
+      KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+      KAKAO_REFRESH_TOKEN_CEO: ${{ secrets.KAKAO_REFRESH_TOKEN_CEO }}
+      KAKAO_REFRESH_TOKEN_STAFF_A: ${{ secrets.KAKAO_REFRESH_TOKEN_STAFF_A }}
+      KAKAO_REFRESH_TOKEN_STAFF_B: ${{ secrets.KAKAO_REFRESH_TOKEN_STAFF_B }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 설정 파일 준비 (config.json이 없으면 예시로)
+        run: test -f ax/config.json || cp ax/config.example.json ax/config.json
+
+      - name: 이전 실행 상태 불러오기 (처리한 메일·공고 ID, 못 보낸 카톡)
+        uses: actions/cache/restore@v4
+        with:
+          path: ax/.state
+          key: ax-state-${{ github.run_id }}
+          restore-keys: ax-state-
+
+      - name: 실행할 작업 고르기
+        id: pick
+        env:
+          INPUT_TASKS: ${{ inputs.tasks }}
+        run: |
+          mkdir -p ax/.state
+          H=$(date +%H); DOW=$(date +%u); DAY=$(date +%F)   # TZ=Asia/Seoul
+          T=$(echo "$INPUT_TASKS" | tr -cd 'a-z ' | xargs)
+          # 사람이 작업 이름을 적어 수동 실행하면 그것만
+          if [ -n "$T" ] && [ "$T" != "auto" ]; then echo "tasks=$T" >> "$GITHUB_OUTPUT"; exit 0; fi
+
+          if [ "$H" -ge 22 ] || [ "$H" -lt 7 ]; then
+            T="mail"                                  # 밤: 메일만 가볍게
+          else
+            T="mail formcheck taxmail kakao"          # 낮: 매시간 메일·폼 알림 점검·세금계산서·카톡
+          fi
+          # 입찰: 08시부터 2시간마다(08·10·12·14·16·18)
+          case "$H" in 08|10|12|14|16|18) T="$T bids" ;; esac
+          # 업무일지: 평일 19~21시 첫 실행에서 하루 한 번(19시 실행이 빠져도 20시가 대신)
+          if [ "$DOW" -le 5 ] && [ "$H" -ge 19 ] && [ "$H" -le 21 ] && [ "$(cat ax/.state/daylog_done 2>/dev/null)" != "$DAY" ]; then
+            T="$T daylog"; echo "$DAY" > ax/.state/daylog_done
+          fi
+          echo "tasks=$T" >> "$GITHUB_OUTPUT"
+
+      - name: 실행
+        run: python ax/run.py ${{ steps.pick.outputs.tasks }}
+
+      - name: 상태 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ax/.state
+          key: ax-state-${{ github.run_id }}

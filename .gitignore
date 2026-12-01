@@ -1,0 +1,6 @@
+# 비밀값·실행 상태는 절대 올리지 않는다 (ax/config.json 은 비밀이 없으므로 내 비공개 저장소에는 커밋해도 된다)
+ax/.env
+ax/.state/
+__pycache__/
+*.pyc
+.DS_Store

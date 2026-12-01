@@ -1,0 +1,79 @@
+{
+  "_설명": "비밀이 아닌 설정만 둔다. 이 파일을 config.json 으로 복사해 '교체' 표시된 값만 바꾸면 된다. 토큰·비밀번호는 절대 여기 넣지 말고 GitHub Secrets에.",
+
+  "company": {
+    "name": "(주)우리회사",
+    "homepage": "https://example.com"
+  },
+
+  "staff": {
+    "_설명": "역할 이름 → 그 사람의 카톡 토큰이 들어 있는 '비밀값 이름'(값이 아니라 이름).",
+    "대표": {"kakao_secret": "KAKAO_REFRESH_TOKEN_CEO"},
+    "직원A": {"kakao_secret": "KAKAO_REFRESH_TOKEN_STAFF_A"},
+    "직원B": {"kakao_secret": "KAKAO_REFRESH_TOKEN_STAFF_B"}
+  },
+  "alert_default_to": ["대표"],
+  "inquiry_alert_to": ["대표", "직원A"],
+
+  "notion": {
+    "_설명": "노션 DB 주소에서 ?v= 앞의 32자리가 DB ID. 아래 자리표시를 교체.",
+    "inquiry_db": "REPLACE_INQUIRY_DB_ID",
+    "mail_db": "REPLACE_MAIL_DB_ID",
+    "bid_db": "REPLACE_BID_DB_ID",
+    "kakao_db": "REPLACE_KAKAO_DB_ID",
+    "ledger_db": "REPLACE_LEDGER_DB_ID",
+    "daylog_db": "REPLACE_DAYLOG_DB_ID"
+  },
+
+  "llm": {
+    "_설명": "model = 판단이 필요한 일(문의 분석·업무일지). summary_model = 단순 요약(비용 절감).",
+    "model": "claude-opus-5-5",
+    "summary_model": "claude-sonnet-5"
+  },
+
+  "mail": {
+    "imap_host": "imap.example.com",
+    "imap_port": 993,
+    "smtp_host": "smtp.example.com",
+    "smtp_port": 465,
+    "lookback_hours": 6,
+    "skip_senders": ["noreply", "no-reply", "mailer-daemon", "newsletter"],
+    "inquiry_words": ["견적", "문의", "발주", "설치", "소화", "납품", "현장"]
+  },
+
+  "form_mail_check": {
+    "_설명": "홈페이지 문의가 노션에 들어왔는데 폼 알림 메일이 회사 메일함에 없으면 대표 카톡.",
+    "subject": "Form submission",
+    "grace_minutes": 60,
+    "lookback_days": 3
+  },
+
+  "g2b": {
+    "_설명": "공공데이터포털 '조달청 나라장터 입찰공고정보서비스'. 인증키는 G2B_SERVICE_KEY 비밀값.",
+    "base_url": "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02",
+    "operations": {
+      "물품": "getBidPblancListInfoThngPPSSrch02",
+      "용역": "getBidPblancListInfoServcPPSSrch02",
+      "공사": "getBidPblancListInfoCnstwkPPSSrch02"
+    },
+    "lookback_hours": 3,
+    "keywords": ["자동소화", "소화장치", "소화설비", "주방자동소화", "가스소화", "소방시설"],
+    "exclude_keywords": ["소화전함 철거"]
+  },
+
+  "tax_mail": {
+    "_설명": "국세청 전자세금계산서 발급 메일 → 장부. 보안메일 비밀번호는 HOMETAX_MAIL_PW 비밀값.",
+    "sender": "hometax",
+    "lookback_hours": 30
+  },
+
+  "kakao_logs": {
+    "_설명": "카톡 대화방 '내보내기' 텍스트 파일을 구글드라이브 폴더에 올리면 요약. 폴더 ID는 교체.",
+    "drive_folder_id": "REPLACE_DRIVE_FOLDER_ID",
+    "days": 3
+  },
+
+  "daylog": {
+    "staff": ["대표", "직원A", "직원B"]
+  }
+}

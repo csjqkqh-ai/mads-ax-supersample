@@ -1,0 +1,10 @@
+[
+  {"id": "<tax-001@example.com>", "from": "hometax-sample@example.com", "subject": "[국세청] 전자세금계산서 발급 안내 (샘플)",
+   "date": "2026-12-01T11:02:00+09:00", "body": "(보안메일 첨부)", "attachments": [],
+   "invoice": {"approval_no": "SAMPLE-INV-0001", "issue_date": "2026-11-30", "direction": "매입",
+               "partner": "○○소방자재(가상)", "item": "자동소화장치 부품(샘플)", "supply": 1000000, "tax": 100000}},
+  {"id": "<tax-002@example.com>", "from": "hometax-sample@example.com", "subject": "[국세청] 전자세금계산서 발급 안내 (샘플)",
+   "date": "2026-12-01T11:05:00+09:00", "body": "(보안메일 첨부)", "attachments": [],
+   "invoice": {"approval_no": "SAMPLE-INV-0002", "issue_date": "2026-11-30", "direction": "매출",
+               "partner": "○○건설(가상)", "item": "주방 자동소화장치 설치(샘플)", "supply": 2000000, "tax": 200000}}
+]

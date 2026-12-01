@@ -1,0 +1,11 @@
+[
+  {"_kind": "물품", "bidNtceNo": "SAMPLE-0001", "bidNtceOrd": "000", "bidNtceNm": "○○시청 청사 주방 자동소화장치 구매",
+   "ntceInsttNm": "○○시", "dminsttNm": "○○시 회계과", "bidNtceDt": "2026-12-01 08:10:00", "bidClseDt": "2026-12-09 10:00:00",
+   "bidNtceDtlUrl": "https://www.g2b.go.kr"},
+  {"_kind": "용역", "bidNtceNo": "SAMPLE-0002", "bidNtceOrd": "000", "bidNtceNm": "△△군 공공청사 청소 용역",
+   "ntceInsttNm": "△△군", "dminsttNm": "△△군", "bidNtceDt": "2026-12-01 08:20:00", "bidClseDt": "2026-12-10 10:00:00",
+   "bidNtceDtlUrl": "https://www.g2b.go.kr"},
+  {"_kind": "공사", "bidNtceNo": "SAMPLE-0003", "bidNtceOrd": "000", "bidNtceNm": "□□초등학교 급식실 소화설비 교체공사",
+   "ntceInsttNm": "□□교육지원청", "dminsttNm": "□□초등학교", "bidNtceDt": "2026-12-01 08:25:00", "bidClseDt": "2026-12-11 11:00:00",
+   "bidNtceDtlUrl": "https://www.g2b.go.kr"}
+]

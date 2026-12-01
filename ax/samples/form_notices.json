@@ -1,0 +1,4 @@
+[
+  {"id": "<form-001@example.com>", "from": "formresponses@example.com", "subject": "Form submission from: quote",
+   "date": "2026-12-01T08:00:30+09:00", "body": "name: ◇◇식당\nemail: owner@example.com\nmessage: 주방 자동소화장치 문의", "attachments": []}
+]
